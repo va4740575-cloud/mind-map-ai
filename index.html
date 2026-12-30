@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindMap AI — Visual Idea Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="toggleSidebarBtn" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <line x1="9" y1="4" x2="9" y2="20"></line>
+          </svg>
+        </button>
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <circle cx="5" cy="6" r="2"></circle>
+              <circle cx="19" cy="6" r="2"></circle>
+              <circle cx="5" cy="18" r="2"></circle>
+              <circle cx="19" cy="18" r="2"></circle>
+              <path d="M9.6 10.2L6.6 7.5M14.4 10.2l3-2.7M9.6 13.8l-3 2.7M14.4 13.8l3 2.7"></path>
+            </svg>
+          </span>
+          <span class="brand-name">MindMap <strong>AI</strong></span>
+        </div>
+
+        <div class="divider-v"></div>
+
+        <div class="title-wrap">
+          <input id="mapTitleInput" type="text" class="map-title-input" value="Untitled Mind Map" aria-label="Mind map title" placeholder="Mind map title..." />
+          <span id="unsavedDot" class="unsaved-dot hidden" title="Unsaved changes"></span>
+        </div>
+
+        <div class="view-switcher" role="tablist" aria-label="View mode">
+          <button id="viewMindMapBtn" class="switch-btn active" role="tab" aria-selected="true">Mind Map</button>
+          <button id="viewNotesBtn" class="switch-btn" role="tab" aria-selected="false">Short Notes</button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="modeBadgeBtn" class="status-pill" title="Configure OpenAI API settings">
+          <span class="status-dot"></span>
+          <span id="modeBadgeText">Checking API…</span>
+        </button>
+
+        <button id="saveBtn" class="btn btn-primary btn-sm" title="Save to database (Ctrl+S)">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
+            <polyline points="17 21 17 13 7 13 7 21"></polyline>
+            <polyline points="7 3 7 8 15 8"></polyline>
+          </svg>
+          <span>Save</span>
+        </button>
+
+        <div class="dropdown">
+          <button id="exportBtn" class="btn btn-ghost btn-sm" aria-haspopup="menu" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Export</span>
+          </button>
+          <div id="exportMenu" class="dropdown-menu hidden" role="menu">
+            <button data-export="svg" role="menuitem">Download SVG Image</button>
+            <button data-export="markdown" role="menuitem">Download Markdown (.md)</button>
+            <button data-export="json" role="menuitem">Download JSON (.json)</button>
+          </div>
+        </div>
+
+        <button id="settingsBtn" class="icon-btn" title="AI Settings" aria-label="AI Settings">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.09H21a2 2 0 1 1 0 4h-.09c-.65.07-1.16.49-1.51 1.09z"></path>
+          </svg>
+        </button>
+
+        <button id="themeToggleBtn" class="icon-btn" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg id="themeIconMoon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+          <svg id="themeIconSun" class="hidden" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Body -->
+    <div class="workspace">
+      <!-- Left Sidebar -->
+      <aside id="sidebar" class="sidebar">
+        <section class="panel generate-panel">
+          <div class="panel-header">
+            <h2>Make Short Notes</h2>
+            <span class="hint-tag">Auto-saved</span>
+          </div>
+          <textarea
+            id="topicInput"
+            rows="4"
+            placeholder="Paste a paragraph, lecture notes, bullet points, or enter any topic…&#10;I'll turn it into crisp short notes + a mind map!"
+          ></textarea>
+
+          <div class="control-grid">
+            <label class="field">
+              <span>Style</span>
+              <select id="styleSelect">
+                <option value="short_notes" selected>Short Notes</option>
+                <option value="study">Study Guide</option>
+                <option value="balanced">Balanced</option>
+                <option value="brainstorm">Brainstorm</option>
+                <option value="project">Project Plan</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Depth</span>
+              <select id="depthSelect">
+                <option value="2">2 Levels</option>
+                <option value="3" selected>3 Levels</option>
+                <option value="4">4 Levels</option>
+              </select>
+            </label>
+          </div>
+
+          <button id="generateBtn" class="btn btn-primary btn-block">
+            <svg class="sparkle-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"></path>
+            </svg>
+            <span id="generateBtnLabel">Generate Short Notes</span>
+          </button>
+        </section>
+
+        <section class="panel saved-panel">
+          <div class="panel-header">
+            <h2>Saved Maps <span id="savedCountBadge" class="count-pill">0</span></h2>
+            <button id="newBlankBtn" class="text-btn" title="Create a new blank mind map">+ New</button>
+          </div>
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="searchMapsInput" type="search" placeholder="Search saved maps…" />
+          </div>
+          <div id="savedMapsList" class="saved-list">
+            <div class="list-empty">No saved mind maps yet.</div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Interactive Canvas Area -->
+      <main class="canvas-stage">
+        <div id="noticeBanner" class="notice-banner hidden">
+          <span id="noticeText"></span>
+          <button id="dismissNoticeBtn" class="icon-btn icon-btn-sm" aria-label="Dismiss notice">×</button>
+        </div>
+
+        <div id="canvasViewport" class="canvas-viewport" tabindex="0">
+          <div id="canvasWorld" class="canvas-world">
+            <svg id="edgesSvg" class="edges-svg"></svg>
+            <div id="nodesLayer" class="nodes-layer"></div>
+          </div>
+        </div>
+
+        <!-- Short Notes / Cheat Sheet View -->
+        <section id="notesView" class="notes-view hidden" aria-label="Short Notes Cheat Sheet">
+          <div class="notes-sheet">
+            <div class="notes-header">
+              <div>
+                <span class="notes-kicker">Short Notes Cheat Sheet</span>
+                <h1 id="notesTitle">Untitled Mind Map</h1>
+                <p id="notesSubtitle" class="notes-subtitle"></p>
+              </div>
+              <div class="notes-toolbar">
+                <button id="copyNotesBtn" class="btn btn-ghost btn-sm">Copy Notes</button>
+                <button id="downloadNotesBtn" class="btn btn-ghost btn-sm">Download .md</button>
+                <button id="printNotesBtn" class="btn btn-primary btn-sm">Print / PDF</button>
+              </div>
+            </div>
+            <div id="notesGrid" class="notes-grid"></div>
+          </div>
+        </section>
+
+        <!-- Empty State Overlay -->
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-card">
+            <div class="empty-logo">✦</div>
+            <h1>Turn any topic or paragraph into short notes</h1>
+            <p>Paste a textbook paragraph, lecture notes, or a topic on the left. Switch anytime between visual <strong>Mind Map</strong> and printable <strong>Short Notes</strong>.</p>
+            <div class="starter-chips">
+              <button class="chip" data-topic="Photosynthesis" data-style="short_notes">Photosynthesis Notes</button>
+              <button class="chip" data-sample="photosynthesis" data-style="short_notes">Try Sample Paragraph</button>
+              <button class="chip" data-topic="Full-Stack Web Development" data-style="balanced">Full-Stack Web Dev</button>
+              <button class="chip" data-topic="Exam Study Strategy" data-style="study">Exam Study Strategy</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Selected Node Floating Quick Bar -->
+        <div id="nodeActionBar" class="node-action-bar hidden">
+          <button id="actionAddChild" class="action-pill" title="Add child node (Tab)">+ Child</button>
+          <button id="actionExpandAi" class="action-pill action-accent" title="Expand node with AI">✦ AI Expand</button>
+          <button id="actionEditNode" class="action-pill" title="Edit note & color">Edit</button>
+          <button id="actionDeleteNode" class="action-pill action-danger" title="Delete node (Del)">Delete</button>
+        </div>
+
+        <!-- Canvas Zoom Controls -->
+        <div class="zoom-toolbar">
+          <button id="layoutToggleBtn" class="tool-btn" title="Switch layout: Radial / Right">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="5" cy="12" r="2"></circle>
+              <circle cx="19" cy="6" r="2"></circle>
+              <circle cx="19" cy="12" r="2"></circle>
+              <circle cx="19" cy="18" r="2"></circle>
+              <path d="M7 12h4l6-6M11 12h6M11 12l6 6"></path>
+            </svg>
+          </button>
+          <div class="divider-v small"></div>
+          <button id="zoomOutBtn" class="tool-btn" title="Zoom out">−</button>
+          <span id="zoomLabel" class="zoom-label">100%</span>
+          <button id="zoomInBtn" class="tool-btn" title="Zoom in">+</button>
+          <div class="divider-v small"></div>
+          <button id="fitViewBtn" class="tool-btn" title="Fit mind map to screen">Fit</button>
+        </div>
+
+        <!-- Subtle Keyboard Hint -->
+        <div class="shortcut-hint">
+          Drag to pan · Scroll to zoom · Double-click node to rename · <code>Tab</code> add child · <code>Ctrl+S</code> save
+        </div>
+
+        <!-- Node Inspector Drawer -->
+        <aside id="inspectorDrawer" class="inspector hidden">
+          <div class="inspector-header">
+            <h3>Node Inspector</h3>
+            <button id="closeInspectorBtn" class="icon-btn icon-btn-sm" aria-label="Close inspector">×</button>
+          </div>
+          <div class="inspector-body">
+            <label class="field">
+              <span>Label</span>
+              <input id="inspectorLabel" type="text" placeholder="Node title" />
+            </label>
+            <label class="field">
+              <span>Note</span>
+              <textarea id="inspectorNote" rows="4" placeholder="Add context, links, or reminders…"></textarea>
+            </label>
+            <div class="field">
+              <span>Branch Color</span>
+              <div id="colorPalette" class="color-swatches"></div>
+            </div>
+            <div class="inspector-actions">
+              <button id="inspectorAddChildBtn" class="btn btn-ghost btn-sm">+ Add Child</button>
+              <button id="inspectorExpandBtn" class="btn btn-primary btn-sm">✦ AI Expand</button>
+            </div>
+            <button id="inspectorDeleteBtn" class="btn btn-danger-outline btn-sm btn-block">Delete Node</button>
+          </div>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="settingsTitle">AI Provider Settings</h3>
+        <button id="closeSettingsBtn" class="icon-btn icon-btn-sm" aria-label="Close settings">×</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          The backend reads <code>OPENAI_API_KEY</code> from <code>.env</code> automatically.
+          You can also paste a key here for this browser only (it is never saved in the SQLite database).
+        </p>
+        <div id="serverKeyStatus" class="status-box"></div>
+        <label class="field">
+          <span>Optional OpenAI API Key (Browser Override)</span>
+          <input id="apiKeyInput" type="password" placeholder="sk-…" autocomplete="off" />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button id="clearApiKeyBtn" class="btn btn-ghost btn-sm">Clear Key</button>
+        <button id="saveApiKeyBtn" class="btn btn-primary btn-sm">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
